@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <!-- 針對 iPhone 等行動裝置最佳化，禁止縮放以維持 App 般的體驗 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>尊榮京阪五日遊 | Premium Concierge</title>
+
+    <!-- 載入字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 載入高級圖示庫 Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- 載入 Tailwind CSS 框架 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 載入 React 核心 (使用 CDN 讓瀏覽器直接讀取) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- 載入 Babel 以解析 JSX 語法 -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* 隱藏滾動條但保留滾動功能 */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- 旅遊資料結構 ---
+        const tripInfo = {
+            dates: "Jun 19 — Jun 23",
+            days: "5 Days / 4 Nights",
+            flightOut: { route: "高雄 KHH ➔ 大阪 KIX", time: "07:00 - 11:00" },
+            flightIn: { route: "大阪 KIX ➔ 高雄 KHH", time: "20:35 - 22:50" },
+            hotel: { name: "白樺の宿 なにわ", sub: "Shirakaba no Yado Naniwa" }
+        };
+
+        const preparations = [
+            "住宿入住登記與寫信給住宿方",
+            "填寫日本入境單 (Visit Japan Web)",
+            "確認網路 (Esim、漫遊蝦皮桑尼閣樓)",
+            "確認保險與行李準備",
+            "綁定 Suica (西瓜卡)",
+            "南海電鐵特急(來回)車票",
+            "門票：大阪城天守閣、阿部野展望台(KK優惠)、清水寺、勝尾寺"
+        ];
+
+        const itinerary = [
+            {
+                day: 1, date: "06/19 (Fri)", title: "Arrival & Neon Lights", subtitle: "大阪初探與霓虹之夜",
+                img: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?q=80&w=1200&auto=format&fit=crop",
+                caption: "降落關西，讓味蕾與感官迅速切換至日本時間。",
+                steps: [
+                    { time: "11:00", title: "抵達關西國際機場 (KIX)", icon: "flight", details: "操作 VJW 機台 ➔ 海關申報 ➔ 領取行李" },
+                    { time: "12:05", title: "搭乘南海電鐵特急 Rapi:t", icon: "train", transport: "關西機場 ➔ 南海難波站 (12:45抵達)", details: "出關後至二樓沿「鐵道」指示牌過空橋找紅色閘口。抵達難波後先於車站置物櫃或人工寄物處寄放行李。" },
+                    { time: "14:00", title: "黑門市場尋味", icon: "location", details: "難波站3樓北改札口出站下1樓東出口。簡單走走逛逛，品嚐關東煮、海鮮。", tip: "多數攤位將於 16:00 前陸續收攤，建議盡早抵達。" },
+                    { time: "16:00", title: "心齋橋・道頓堀・美國村", icon: "location", details: "走「戎橋筋商店街」尋找經典「固力果」招牌。大丸百貨南館 5F 設有廁所、按摩椅與垃圾桶。" },
+                    { time: "18:00", title: "晚餐時間", icon: "meal", details: "當天決定。推薦清單：\n• 鶏 SOBA 座銀にぼし拉麵\n• Ramen Hayashida\n• 大喜豬排 (需提早排隊)\n• 中庄心齋橋鰻魚飯\n餐後回車站拿行李叫計程車回住宿 Check in。" }
+                ]
+            },
+            {
+                day: 2, date: "06/20 (Sat)", title: "City & Heritage", subtitle: "百大名城與昭和新世界",
+                img: "https://images.unsplash.com/photo-1599824217154-180e0c83a152?q=80&w=1200&auto=format&fit=crop",
+                caption: "從戰國時代的壯闊，穿越至充滿庶民煙火氣的昭和街頭。",
+                steps: [
+                    { time: "07:00", title: "整裝出發", icon: "info", details: "一早出門，可先至 R Baker Osaka-jo 購買咖哩麵包當早餐。" },
+                    { time: "09:00", title: "大阪城公園・天守閣", icon: "location", transport: "大國町站 ➔ 本町站 ➔ 森之宮站 (轉乘中央線)", details: "參觀日本歷史三名城之一的大阪城 (門票 ¥1,200)。" },
+                    { time: "12:00", title: "午餐 (森之宮周邊)", icon: "meal", details: "當天決定。推薦清單：\n• Friendship (日本定食)\n• 月盗 (居酒屋/玉子燒)\n• Tokumasa Udon (烏龍麵)\n• Teuchisoba Shuhari Tanimachi (蕎麥麵)" },
+                    { time: "14:30", title: "難波八阪神社", icon: "location", transport: "森之宮站 ➔ 本町站 ➔ 難波站 (32號出站)", details: "以巨大的獅子頭神殿聞名，祈求勝負運與學業進步。(*視時間決定是否前往)" },
+                    { time: "16:00", title: "新世界商店街・通天閣", icon: "location", transport: "大國町站 ➔ 動物園前站 (御堂筋線)", details: "感受濃厚的昭和氣息。必吃美食：達摩串炸、八重勝、Matsuya烏龍麵。可體驗通天閣溜滑梯(¥1,000)。" },
+                    { time: "18:00", title: "阿部野展望台 (Harukas)", icon: "location", transport: "從新世界步行前往阿倍野 Harukas 16樓", details: "俯瞰魔幻黃昏至百萬夜景。", tip: "最後入場時間為 21:30。建議日落前抵達，一次收集日夜雙景。" }
+                ]
+            },
+            {
+                day: 3, date: "06/21 (Sun)", title: "Cinematic Kyoto", subtitle: "破曉古都與千本鳥居",
+                theme: "dark",
+                img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=1500&auto=format&fit=crop",
+                caption: "以極限的睡眠換取極致的靜謐，只為獨享清水舞台上的第一道曙光。",
+                steps: [
+                    { time: "05:30", title: "極限早起・直奔古都", icon: "train", transport: "大國町站 ➔ 淀屋橋站 ➔ 清水五條站", details: "搭乘御堂筋線轉京阪電車(急行)，務必搭上 05:48 班次。抵達清水五條後，轉計程車或步行上山。" },
+                    { time: "07:30", title: "獨享清水寺", icon: "location", details: "避開人潮，參觀音羽瀑布(選一道喝)、三重塔、隨求堂。於本堂祈求財運 (門票 ¥500)。" },
+                    { time: "09:30", title: "二三年坂・法觀寺・石塀小路", icon: "walk", details: "一路漫步向下，途經八坂之塔至八坂神社，感受無人的町家建築與極致侘寂美學。" },
+                    { time: "11:30", title: "午餐與抹茶休憩", icon: "meal", details: "順路解決午餐。推薦：めん蔵人蕎麥麵店、月下美人醬油糰子、GOKAGO抹茶、% ARABICA 咖啡等。" },
+                    { time: "14:00", title: "伏見稻荷大社", icon: "location", transport: "祇園四條站 ➔ 伏見稻荷站 (京阪電車)", details: "漫步千本鳥居與樓門本殿。使者為「狐狸」，保佑商業興盛與交通安全。" },
+                    { time: "17:00", title: "祇園・京都花見小路", icon: "location", transport: "伏見稻荷站 ➔ 祇園四條站 (京阪電車)", details: "回到祇園周邊，欣賞藝妓文化與傍晚的古都和風景色。" },
+                    { time: "18:30", title: "晚餐：祇園 鰻 川藤", icon: "meal", tip: "此餐廳已為您預訂保留位 (18:30)。", details: "以極致的鰻魚飯畫下句點。餐後從祇園四條站搭回淀屋橋轉大國町站回民宿。" }
+                ]
+            },
+            {
+                day: 4, date: "06/22 (Mon)", title: "Zen & Modernity", subtitle: "勝尾寺祈願與都會迷宮",
+                img: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?q=80&w=1200&auto=format&fit=crop",
+                caption: "早晨被山林與達摩包圍洗滌心靈，午後遁入關西最前沿的時尚潮流。",
+                steps: [
+                    { time: "07:00", title: "整裝出發", icon: "info", transport: "大國町站 ➔ 箕面萱野站 (御堂筋線)", details: "前往轉乘站，注意是否有直達車次。" },
+                    { time: "09:00", title: "勝尾寺 (祈求勝運)", icon: "bus", transport: "搭乘阪急巴士或計程車", details: "巴士：預計搭 9:00 第一班 (Q's Mall 1F, 6站29/30號, ¥800，後門上車前門付款)。或現場湊計程車 (4人約¥3200-3600)。(門票 ¥500)" },
+                    { time: "12:30", title: "午餐時間", icon: "meal", details: "視情況決定是否先在 Q's Mall 裡面吃。" },
+                    { time: "14:00", title: "梅田商圈都會採購", icon: "shopping", transport: "回到箕面萱野站 ➔ 梅田站 (御堂筋線)", details: "日本第一大迷宮。推薦板塊：\n• 阪急百貨：B1退稅，95折免領券 (貴婦/三宅一生)\n• LUCUA/LUCUA 1100：偏女性 / @cosme / 無印良品\n• 大丸百貨：5F退稅 / 任天堂 / 老爺爺起司蛋糕\n• Grand Front：中高價選品 / 戶外品牌\n• 友都八喜：電器 3C" }
+                ]
+            },
+            {
+                day: 5, date: "06/23 (Tue)", title: "The Final Morning", subtitle: "在地尋味與滿載而歸",
+                img: "https://images.unsplash.com/photo-1504109586057-7a2ae83d1338?q=80&w=1500&auto=format&fit=crop",
+                caption: "旅程的尾聲，節奏緩緩降落。帶著滿滿的回憶與伴手禮準備歸途。",
+                steps: [
+                    { time: "09:00", title: "退房與行李寄放", icon: "info", details: "Check out 後，先叫計程車前往「南海難波站」寄放行李。" },
+                    { time: "10:00", title: "木津市場", icon: "location", transport: "難波站(M20) ➔ 大國町站(M21) 步行", details: "體驗大阪在地人的廚房，品嚐最新鮮的海鮮料理。", tip: "市場中午前即會陸續休攤，請把握上午時間。" },
+                    { time: "12:00", title: "大鳥大社", icon: "location", transport: "步行至 JR新今宮站 ➔ JR鳳站 (東出口步行10分)", details: "進行平靜心靈的最後參拜。往天王寺/鳳方向 (區間快速、關空快速、紀州路快速皆有停靠)。" },
+                    { time: "14:30", title: "心齋橋・道頓堀 (最後採購)", icon: "shopping", details: "視剩餘時間，返回心齋橋商圈進行最後的藥妝與伴手禮補貨。" },
+                    { time: "17:00", title: "搭乘南海電鐵前往機場", icon: "train", transport: "南海難波站 ➔ 關西國際機場", details: "預計搭乘 17:00 特急 Rapi:t，表訂 17:37 抵達機場。可逛免稅店 (LE LABO、Coach、MK)。" },
+                    { time: "20:35", title: "起飛返回高雄", icon: "flight", details: "航班 KIX 20:35 ➔ KHH 22:50。平安返家。" }
+                ]
+            }
+        ];
+
+        // --- ICON 轉換組件 (取代原本的 lucide-react) ---
+        const Icon = ({ name, className = "" }) => {
+            let phClass = "ph-info";
+            switch (name) {
+                case 'flight': phClass = "ph-airplane-takeoff"; break;
+                case 'train': phClass = "ph-train"; break;
+                case 'bus': phClass = "ph-bus"; break;
+                case 'walk': phClass = "ph-person-simple-walk"; break;
+                case 'location': phClass = "ph-map-pin"; break;
+                case 'meal': phClass = "ph-fork-knife"; break;
+                case 'shopping': phClass = "ph-shopping-bag"; break;
+                case 'hotel': phClass = "ph-buildings"; break;
+                case 'check': phClass = "ph-check-square"; break;
+                case 'arrow-right': phClass = "ph-arrow-right"; break;
+            }
+            return <i className={`ph ${phClass} ${className}`} style={{ fontSize: '18px' }}></i>;
+        };
+
+        // --- 主程式 APP ---
+        function App() {
+            const [activeDay, setActiveDay] = useState(1);
+            const currentDayData = itinerary.find(d => d.day === activeDay);
+            const isDark = currentDayData.theme === 'dark';
+
+            return (
+                <div className={`min-h-screen font-sans transition-colors duration-500 ease-in-out ${isDark ? 'bg-[#1A1A1A] text-[#F5F1EA]' : 'bg-[#F9F8F6] text-[#2B2B2B]'}`}>
+                    
+                    {/* 1. 頂部資訊看板 */}
+                    <header className={`${isDark ? 'bg-[#1A1A1A] border-[#333]' : 'bg-white border-[#EBE5DB]'} border-b transition-colors duration-500`}>
+                        <div className="max-w-3xl mx-auto px-5 py-6">
+                            <div className="flex justify-between items-end mb-6">
+                                <div>
+                                    <p className={`text-[10px] tracking-[0.2em] uppercase mb-1 font-bold ${isDark ? 'text-[#8B6B5C]' : 'text-[#8B6B5C]'}`}>Premium Concierge</p>
+                                    <h1 className="text-3xl font-bold tracking-tight" style={{ fontFamily: "'Cormorant Garamond', serif" }}>KANSAI JOURNAL</h1>
+                                </div>
+                                <div className="text-right">
+                                    <p className={`text-sm font-bold ${isDark ? 'text-gray-300' : 'text-[#2B2B2B]'}`}>{tripInfo.dates}</p>
+                                    <p className="text-[11px] text-gray-500">{tripInfo.days}</p>
+                                </div>
+                            </div>
+
+                            {/* 快速資訊網格 */}
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className={`p-3 rounded-xl border ${isDark ? 'bg-[#222] border-[#333]' : 'bg-[#F5F1EA]/50 border-[#EBE5DB]'}`}>
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#8B6B5C] mb-2 uppercase tracking-wider">
+                                        <Icon name="flight" /> Flights
+                                    </div>
+                                    <p className={`text-[13px] font-bold ${isDark ? 'text-gray-300' : 'text-[#2B2B2B]'}`}>{tripInfo.flightOut.route}</p>
+                                    <p className="text-[11px] text-gray-500 mb-2">{tripInfo.flightOut.time}</p>
+                                    <p className={`text-[13px] font-bold ${isDark ? 'text-gray-300' : 'text-[#2B2B2B]'}`}>{tripInfo.flightIn.route}</p>
+                                    <p className="text-[11px] text-gray-500">{tripInfo.flightIn.time}</p>
+                                </div>
+                                <div className={`p-3 rounded-xl border flex flex-col justify-between ${isDark ? 'bg-[#222] border-[#333]' : 'bg-[#F5F1EA]/50 border-[#EBE5DB]'}`}>
+                                    <div>
+                                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#8B6B5C] mb-2 uppercase tracking-wider">
+                                            <Icon name="hotel" /> Stay
+                                        </div>
+                                        <p className={`text-[13px] font-bold leading-tight ${isDark ? 'text-gray-300' : 'text-[#2B2B2B]'}`} style={{ fontFamily: "'Noto Serif TC', serif" }}>{tripInfo.hotel.name}</p>
+                                        <p className="text-[11px] text-gray-500 mt-1">{tripInfo.hotel.sub}</p>
+                                    </div>
+                                    <button onClick={() => alert("【行前備忘錄】\n\n" + preparations.map(p => "• " + p).join('\n'))} className={`mt-3 flex items-center justify-between w-full p-2 rounded-lg text-xs font-bold transition-colors ${isDark ? 'bg-[#333] text-gray-300 active:bg-[#444]' : 'bg-white border border-[#EBE5DB] text-[#555] active:bg-gray-50'}`}>
+                                        <span className="flex items-center gap-1.5"><Icon name="check" /> 行前確認清單</span>
+                                        <Icon name="arrow-right" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* 2. 互動式頁籤 (Sticky Tabs) */}
+                    <div className={`sticky top-0 z-50 backdrop-blur-md border-b transition-colors duration-500 ${isDark ? 'bg-[#1A1A1A]/90 border-[#333]' : 'bg-[#F9F8F6]/90 border-[#EBE5DB]'}`}>
+                        <div className="max-w-3xl mx-auto px-2 flex overflow-x-auto hide-scrollbar">
+                            {itinerary.map((day) => (
+                                <button
+                                    key={day.day}
+                                    onClick={() => {
+                                        setActiveDay(day.day);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    className={`flex-1 min-w-[70px] py-3 text-center transition-all relative ${
+                                        activeDay === day.day 
+                                            ? (isDark ? 'text-[#F5F1EA]' : 'text-[#2B2B2B]')
+                                            : 'text-gray-400'
+                                    }`}
+                                >
+                                    <span className="block text-xl font-bold" style={{ fontFamily: "'Cormorant Garamond', serif" }}>D{day.day}</span>
+                                    {activeDay === day.day && (
+                                        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-1 rounded-t-full bg-[#8B6B5C]" />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* 3. 每日行程內容 */}
+                    <main className="max-w-3xl mx-auto px-5 py-8 pb-32">
+                        {/* 雜誌感首圖 */}
+                        <div className="mb-10 relative rounded-2xl overflow-hidden shadow-sm aspect-[4/3] sm:aspect-[16/9]">
+                            <img 
+                                src={currentDayData.img} 
+                                alt={currentDayData.title} 
+                                className="absolute inset-0 w-full h-full object-cover"
+                                style={{ filter: isDark ? 'brightness(0.6) sepia(0.2)' : 'brightness(0.85) sepia(0.1)' }}
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                            <div className="absolute bottom-0 left-0 right-0 p-5">
+                                <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 shadow-sm tracking-wide" style={{ fontFamily: "'Noto Serif TC', serif" }}>
+                                    {currentDayData.subtitle}
+                                </h2>
+                                <p className="text-xs sm:text-sm text-gray-200 font-medium">"{currentDayData.caption}"</p>
+                            </div>
+                        </div>
+
+                        {/* 時間軸 */}
+                        <div className="space-y-0 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[#D8D2CA] before:to-transparent">
+                            {currentDayData.steps.map((step, idx) => (
+                                <div key={idx} className="relative flex items-start gap-4 py-5">
+                                    
+                                    {/* 圓點與圖示 */}
+                                    <div className={`relative z-10 w-10 h-10 rounded-full border-[3px] shadow-sm flex items-center justify-center shrink-0 ${
+                                        isDark 
+                                            ? 'bg-[#1A1A1A] border-[#333] text-[#8B6B5C]' 
+                                            : 'bg-[#F9F8F6] border-white text-[#8B6B5C]'
+                                    }`}>
+                                        <Icon name={step.icon} />
+                                    </div>
+
+                                    {/* 內容卡片 */}
+                                    <div className={`flex-1 rounded-xl p-4 sm:p-5 shadow-sm border transition-colors ${
+                                        isDark 
+                                            ? 'bg-[#222] border-[#333]' 
+                                            : 'bg-white border-[#EBE5DB]'
+                                    }`}>
+                                        <div className="flex flex-col gap-1 mb-3">
+                                            <span className="text-xl font-bold tracking-tight" style={{ fontFamily: "'Cormorant Garamond', serif" }}>{step.time}</span>
+                                            <h3 className="text-base font-bold tracking-wide" style={{ fontFamily: "'Noto Serif TC', serif" }}>{step.title}</h3>
+                                        </div>
+
+                                        {step.transport && (
+                                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold mb-3 border ${
+                                                isDark ? 'bg-[#111] border-[#333] text-[#D8D2CA]' : 'bg-[#F5F1EA] border-[#EBE5DB] text-[#8B6B5C]'
+                                            }`}>
+                                                <Icon name={step.icon === 'train' || step.icon === 'bus' ? step.icon : 'location'} className="!text-[14px]" />
+                                                {step.transport}
+                                            </div>
+                                        )}
+
+                                        <p className={`text-[13px] sm:text-[14px] leading-relaxed font-medium whitespace-pre-line ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
+                                            {step.details}
+                                        </p>
+
+                                        {step.tip && (
+                                            <div className={`mt-4 border-l-2 pl-3 py-1 flex items-start gap-2 ${isDark ? 'border-[#8B6B5C]' : 'border-[#8B6B5C]'}`}>
+                                                <Icon name="info" className="!text-[14px] text-[#8B6B5C] shrink-0 mt-0.5" />
+                                                <p className={`text-[12px] sm:text-[13px] font-bold leading-relaxed ${isDark ? 'text-gray-300' : 'text-[#555]'}`}>
+                                                    {step.tip}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
